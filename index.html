@@ -630,6 +630,78 @@ html.theme-dark .contact { background: #050402; }
   .contact-row { grid-template-columns: 1fr; gap: 32px; }
   .footer { flex-direction: column; gap: 12px; align-items: flex-start; }
 }
+
+@media (max-width: 480px) {
+  /* Nav */
+  .nav { padding: 14px 16px; }
+  .nav.scrolled { padding: 10px 16px; }
+  .cta-btn { padding: 10px 16px; font-size: 13px; }
+  .cta-btn.big { padding: 14px 20px; font-size: 15px; }
+
+  /* Hero */
+  .hero { padding: 88px 16px 40px; min-height: 100svh; }
+  .hero-title {
+    font-size: clamp(36px, 12vw, 56px);
+    line-height: 1.0;
+    letter-spacing: -0.035em;
+  }
+  .hero-meta { font-size: 11px; padding: 6px 12px; margin-bottom: 28px; }
+  .hero-desc { font-size: 15px; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; }
+  .hero-actions .cta-btn,
+  .hero-actions .ghost-btn { width: 100%; justify-content: center; }
+  .hero-foot { margin-top: 40px; gap: 24px; }
+
+  /* Rings — scale down so they don't cause overflow */
+  .ring.r1 { width: 340px; height: 340px; top: -80px; right: -120px; }
+  .ring.r2 { width: 260px; height: 260px; bottom: -80px; left: -60px; }
+  .ring.r3 { width: 180px; height: 180px; }
+
+  /* Studio */
+  .studio { padding: 72px 0; }
+  .studio > * { padding-left: 16px; padding-right: 16px; }
+  .studio-grid { gap: 28px; margin-bottom: 48px; }
+  .studio-text p { font-size: 16px; }
+  .disciplines { grid-template-columns: 1fr; }
+  .disc { min-height: auto; padding: 24px 20px; }
+  .disc h4 { font-size: 18px; margin: 40px 0 8px; }
+
+  /* Section */
+  .section { padding: 64px 16px; }
+  .section-head { margin-bottom: 56px; }
+  .display { font-size: clamp(32px, 9vw, 48px); }
+  .lead { font-size: 16px; margin-top: 18px; }
+
+  /* Showcases */
+  .showcases { gap: 80px; }
+  .showcase { gap: 20px; }
+  .showcase-meta { flex-direction: row; align-items: center; gap: 16px; padding-top: 0; }
+  .case-num { border-top: none; border-left: 1px solid rgba(var(--ink-rgb), 0.20); padding-top: 0; padding-left: 10px; }
+  .case-tags { flex-direction: row; gap: 12px; align-items: center; }
+  .case-name { font-size: clamp(36px, 10vw, 56px); }
+  .case-tagline { font-size: 17px; }
+  .case-body { font-size: 15px; }
+  .case-visual { min-height: 280px; padding: 24px 16px; }
+  .case-pillar { grid-template-columns: 1fr; gap: 4px; }
+  .pillar-title { font-size: 13px; }
+
+  /* Visual components */
+  .visual-pdf .pdf-stack { width: 220px; height: 280px; }
+  .led-card { padding: 20px 18px; }
+  .led-bal { font-size: 36px; }
+  .marg-page { width: 260px; }
+  .marg-bubble { right: 12px; bottom: 20px; max-width: 200px; padding: 12px 14px; }
+  .steno-card { padding: 18px 16px; }
+
+  /* Contact */
+  .contact { padding: 80px 16px 40px; }
+  .contact-headline { font-size: clamp(36px, 10vw, 56px); }
+  .contact-lead { font-size: 16px; }
+  .contact-row { margin-top: 64px; }
+
+  /* Footer */
+  .footer { gap: 8px; font-size: 11px; }
+}
 </style>
 </head>
 <body>
