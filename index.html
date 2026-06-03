@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Handler Labs · Independent product studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+:root {
+  /* Klein blue + cool ivory — commits hard, not Claude warm */
+  --bg: #ECEEF5;
+  --bg-soft: #DDE1EE;
+  --bg-deep: #0A0E26;
+  --paper: #F4F5FA;
+  --ink: #0E1228;
+  --ink-rgb: 14, 18, 40;
+  --paper-rgb: 244, 245, 250;
+  --accent: #2D3CFF;        /* electric Klein blue */
+  --accent-soft: #C9CFFF;
+  --accent-rgb: 45, 60, 255;
+  color-scheme: light;
+}
+html.theme-dark {
+  --bg: #07091A;
+  --bg-soft: #0E1228;
+  --bg-deep: #03040E;
+  --paper: #0E1228;
+  --ink: #ECEEF5;
+  --ink-rgb: 236, 238, 245;
+  --paper-rgb: 14, 18, 40;
+  --accent: #6473FF;
+  --accent-soft: #1F2755;
+  --accent-rgb: 100, 115, 255;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  transition: background 500ms cubic-bezier(.2,.8,.2,1), color 500ms cubic-bezier(.2,.8,.2,1);
+}
+body {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--paper); }
+
+/* opacity helpers */
+.t-90 { color: rgba(var(--ink-rgb), 0.90); }
+.t-70 { color: rgba(var(--ink-rgb), 0.70); }
+.t-55 { color: rgba(var(--ink-rgb), 0.55); }
+.t-40 { color: rgba(var(--ink-rgb), 0.40); }
+.t-25 { color: rgba(var(--ink-rgb), 0.25); }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+/* paper noise */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  opacity: 0.04; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+html.theme-dark body::before { mix-blend-mode: screen; opacity: 0.05; }
+
+#root { position: relative; z-index: 1; }
+
+/* ===== NAV ===== */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 40px;
+  transition: padding 250ms, background 350ms, border-color 350ms, backdrop-filter 250ms;
+}
+.nav.scrolled {
+  padding: 14px 40px;
+  background: rgba(var(--paper-rgb), 0.72);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.08);
+}
+.nav-logo { display: flex; align-items: center; gap: 12px; }
+.nav-logo .mark {
+  width: 26px; height: 26px; display: grid; place-items: center;
+  color: var(--ink);
+}
+.nav-logo .brand {
+  font-weight: 700; font-size: 16px; letter-spacing: -0.02em;
+}
+.nav-links { display: flex; gap: 30px; font-size: 14px; color: rgba(var(--ink-rgb), 0.65); font-weight: 500; }
+.nav-links a { position: relative; padding: 4px 0; transition: color 200ms; }
+.nav-links a:hover { color: var(--ink); }
+.nav-links a::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 1px;
+  background: var(--accent); transition: width 240ms cubic-bezier(.2,.8,.2,1);
+}
+.nav-links a:hover::after { width: 100%; }
+.nav-actions { display: flex; align-items: center; gap: 14px; }
+
+.theme-toggle {
+  width: 56px; height: 28px; border: 1px solid rgba(var(--ink-rgb), 0.18);
+  border-radius: 999px; padding: 2px; display: flex; align-items: center;
+  background: rgba(var(--ink-rgb), 0.04);
+  transition: border-color 200ms;
+}
+.theme-toggle .knob {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--ink);
+  display: grid; place-items: center; color: var(--paper);
+  transition: transform 320ms cubic-bezier(.2,.8,.2,1);
+}
+.theme-toggle .knob svg { width: 11px; height: 11px; }
+html.theme-dark .theme-toggle .knob { transform: translateX(28px); }
+
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px; font-size: 14px; font-weight: 600;
+  background: var(--ink); color: var(--paper);
+  border-radius: 999px;
+  transition: transform 180ms, opacity 200ms;
+  letter-spacing: -0.01em;
+}
+.cta-btn:hover { transform: translateY(-1px); opacity: 0.85; }
+.cta-btn .arrow { display: inline-flex; transition: transform 200ms; }
+.cta-btn:hover .arrow { transform: translateX(3px); }
+.cta-btn.big { padding: 16px 26px; font-size: 16px; }
+
+.ghost-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px; font-size: 14px; font-weight: 500;
+  border: 1px solid rgba(var(--ink-rgb), 0.20); border-radius: 999px;
+  color: var(--ink);
+  transition: border-color 180ms, background 180ms;
+  letter-spacing: -0.01em;
+}
+.ghost-btn:hover { border-color: var(--ink); background: rgba(var(--ink-rgb), 0.04); }
+
+/* ===== TYPE PRIMITIVES ===== */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 12px; letter-spacing: 0.10em;
+  color: rgba(var(--ink-rgb), 0.55); text-transform: uppercase;
+  margin-bottom: 28px;
+  font-weight: 500;
+}
+.eyebrow span:first-child {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+}
+
+.display {
+  font-weight: 700;
+  font-size: clamp(40px, 5.6vw, 76px);
+  line-height: 1.0;
+  letter-spacing: -0.035em;
+}
+.display .light { font-weight: 200; color: rgba(var(--ink-rgb), 0.55); }
+
+.lead {
+  font-size: 18px; line-height: 1.55;
+  color: rgba(var(--ink-rgb), 0.65);
+  max-width: 56ch;
+  margin-top: 24px;
+  font-weight: 400;
+}
+
+.section { padding: 140px 40px; max-width: 1320px; margin: 0 auto; position: relative; }
+.section-head { margin-bottom: 96px; max-width: 880px; }
+
+/* ===== HERO ===== */
+.hero {
+  position: relative; min-height: 100vh;
+  padding: 100px 40px 60px;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1320px; margin: 0 auto; width: 100%;
+}
+.hero-meta {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
+  font-size: 12px; color: rgba(var(--ink-rgb), 0.65);
+  margin-bottom: 40px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.hero-meta .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.6);
+  animation: pulse 2.2s infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.55); }
+  70%  { box-shadow: 0 0 0 12px rgba(var(--accent-rgb), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
+}
+
+.hero-title {
+  font-weight: 700;
+  font-size: clamp(48px, 8.5vw, 132px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  max-width: 14ch;
+}
+.hero-title .soft { font-weight: 200; color: rgba(var(--ink-rgb), 0.45); }
+.hero-title .medium { font-weight: 500; color: var(--accent); }
+
+.hero-foot {
+  display: grid; grid-template-columns: 1.2fr 1fr;
+  gap: 64px; align-items: end;
+  margin-top: 64px;
+}
+.hero-desc {
+  max-width: 48ch;
+  font-size: 17px; line-height: 1.6;
+  color: rgba(var(--ink-rgb), 0.65);
+  font-weight: 400;
+}
+.hero-actions { display: flex; gap: 12px; justify-self: end; align-self: end; }
+
+/* hero ambient circles — layered shaded discs */
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.ring {
+  position: absolute; border-radius: 50%;
+  animation: drift 28s ease-in-out infinite;
+}
+.ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid rgba(var(--ink-rgb), 0.08);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(var(--accent-rgb), 0.16), transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(var(--ink-rgb), 0.06), transparent 55%);
+}
+.ring::after {
+  content: ''; position: absolute; inset: 12%; border-radius: 50%;
+  border: 1px dashed rgba(var(--ink-rgb), 0.07);
+}
+.ring.r1 { width: 760px; height: 760px; top: -200px; right: -160px; }
+.ring.r1::before {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(var(--accent-rgb), 0.22), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(var(--ink-rgb), 0.07), transparent 60%);
+}
+.ring.r2 { width: 540px; height: 540px; bottom: -180px; left: 6%; animation-delay: -8s; }
+.ring.r2::before {
+  background:
+    radial-gradient(circle at 65% 30%, rgba(var(--accent-rgb), 0.12), transparent 55%),
+    radial-gradient(circle at 20% 75%, rgba(var(--ink-rgb), 0.09), transparent 60%);
+  border-color: rgba(var(--ink-rgb), 0.10);
+}
+.ring.r3 { width: 340px; height: 340px; top: 42%; right: 22%; animation-delay: -14s; }
+.ring.r3::before {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb), 0.18), transparent 60%);
+  border-color: rgba(var(--accent-rgb), 0.18);
+}
+.ring.r3::after { inset: 28%; border-style: solid; border-color: rgba(var(--accent-rgb), 0.10); }
+
+html.theme-dark .ring::before {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(var(--accent-rgb), 0.28), transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(var(--ink-rgb), 0.04), transparent 60%);
+  border-color: rgba(var(--ink-rgb), 0.06);
+}
+html.theme-dark .ring.r3::before {
+  background: radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb), 0.32), transparent 60%);
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0,0); }
+  50%      { transform: translate(20px, -16px); }
+}
+
+/* ===== STUDIO ===== */
+.studio { background: var(--bg-soft); padding-top: 140px; padding-bottom: 140px; max-width: none; margin: 0; }
+.studio > * { max-width: 1320px; margin-left: auto; margin-right: auto; padding-left: 40px; padding-right: 40px; }
+.studio-grid {
+  display: grid; grid-template-columns: 1fr 1.1fr;
+  gap: 96px; align-items: start;
+  margin-bottom: 96px;
+}
+.studio-text p { font-size: 19px; line-height: 1.6; color: rgba(var(--ink-rgb), 0.7); font-weight: 400; }
+.studio-text p + p { margin-top: 18px; }
+
+.disciplines {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(var(--ink-rgb), 0.08);
+  border: 1px solid rgba(var(--ink-rgb), 0.08);
+}
+.disc {
+  padding: 32px 28px;
+  background: var(--bg-soft);
+  position: relative;
+  transition: background 260ms;
+  min-height: 200px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.disc:hover { background: var(--paper); }
+.disc .num {
+  font-size: 11px; letter-spacing: 0.16em;
+  color: rgba(var(--ink-rgb), 0.35);
+  font-weight: 600;
+}
+.disc h4 {
+  font-weight: 600; font-size: 22px; line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 60px 0 12px;
+}
+.disc p { font-size: 14px; color: rgba(var(--ink-rgb), 0.6); line-height: 1.55; font-weight: 400; }
+
+/* ===== WORK ===== */
+.showcases { display: flex; flex-direction: column; gap: 160px; }
+.showcase {
+  display: grid; grid-template-columns: 80px 1fr;
+  gap: 48px; position: relative;
+}
+.showcase-meta {
+  display: flex; flex-direction: column; gap: 18px;
+  padding-top: 8px;
+}
+.case-num {
+  font-size: 12px; color: rgba(var(--ink-rgb), 0.35);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.20);
+  padding-top: 10px;
+  font-weight: 600;
+}
+.case-tags { display: flex; flex-direction: column; gap: 8px; }
+.case-tag {
+  font-size: 11px; padding: 4px 0;
+  color: rgba(var(--ink-rgb), 0.65);
+  letter-spacing: -0.005em;
+}
+.case-status {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; color: rgba(var(--ink-rgb), 0.45);
+}
+.case-status .pip {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  opacity: 1;
+  animation: pulse 2.2s infinite;
+}
+
+.showcase-content {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 56px; align-items: stretch;
+}
+.showcase.flip .case-text  { order: 2; }
+.showcase.flip .case-visual { order: 1; }
+
+.case-text { padding-top: 8px; display: flex; flex-direction: column; }
+.case-name {
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: 0.92; letter-spacing: -0.04em;
+  margin-bottom: 16px; font-weight: 700;
+}
+.case-tagline {
+  font-size: 22px; font-weight: 500;
+  letter-spacing: -0.02em;
+  color: rgba(var(--ink-rgb), 0.85);
+  margin-bottom: 26px;
+  line-height: 1.25;
+}
+.case-body {
+  font-size: 16px; line-height: 1.65;
+  color: rgba(var(--ink-rgb), 0.65);
+  max-width: 52ch;
+  margin-bottom: 36px;
+  font-weight: 400;
+}
+.case-pillars {
+  display: grid; gap: 18px;
+  margin-bottom: 36px;
+  border-top: 1px solid rgba(var(--ink-rgb), 0.10);
+  padding-top: 24px;
+}
+.case-pillar { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px; }
+.pillar-title {
+  font-size: 13px; letter-spacing: -0.005em;
+  font-weight: 600;
+  color: var(--ink); padding-top: 2px;
+}
+.pillar-body { font-size: 14px; color: rgba(var(--ink-rgb), 0.6); line-height: 1.55; }
+
+.case-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--accent); font-weight: 600;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.4); padding-bottom: 4px;
+  transition: gap 200ms, border-color 200ms;
+  align-self: flex-start;
+}
+.case-link:hover { gap: 14px; border-color: var(--accent); }
+
+/* ===== VISUALS — monochrome, opacity-driven ===== */
+.case-visual {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 480px;
+  display: grid; place-items: center;
+  padding: 40px;
+  background: var(--paper);
+  border: 1px solid rgba(var(--ink-rgb), 0.08);
+}
+html.theme-dark .case-visual { background: var(--bg-soft); }
+
+.visual-caption {
+  position: absolute; left: 24px; bottom: 24px;
+  font-size: 11px; opacity: 0.4;
+  letter-spacing: -0.005em;
+}
+
+/* PDF visual */
+.visual-pdf .pdf-stack {
+  position: relative; width: 280px; height: 360px;
+}
+.pdf-doc {
+  position: absolute;
+  background: rgba(var(--ink-rgb), 0.04);
+  border: 1px solid rgba(var(--ink-rgb), 0.14);
+  border-radius: 4px;
+  box-shadow: 0 30px 60px -28px rgba(var(--ink-rgb), 0.25);
+}
+.pdf-doc.d1 {
+  inset: 0; padding: 28px 22px;
+  display: flex; flex-direction: column; gap: 9px;
+  z-index: 3; background: var(--paper);
+}
+html.theme-dark .pdf-doc.d1 { background: rgba(var(--ink-rgb), 0.06); border-color: rgba(var(--ink-rgb), 0.18); }
+.pdf-doc.d2 {
+  inset: 12px -16px 16px -16px;
+  z-index: 2; transform: rotate(-2.5deg);
+  opacity: 0.5;
+}
+.pdf-doc.d3 {
+  inset: 22px -32px 32px -32px;
+  z-index: 1; transform: rotate(-5deg);
+  opacity: 0.25;
+}
+.pdf-line { height: 8px; border-radius: 2px; background: rgba(var(--ink-rgb), 0.14); }
+.pdf-line.w-50 { width: 50%; }
+.pdf-line.w-60 { width: 60%; height: 14px; background: var(--accent); }
+.pdf-line.w-70 { width: 70%; }
+.pdf-line.w-80 { width: 80%; }
+.pdf-line.w-90 { width: 90%; }
+.pdf-line.w-95 { width: 95%; }
+.pdf-line.redacted {
+  background: var(--accent); position: relative;
+  animation: redactSweep 4s ease-in-out infinite;
+}
+@keyframes redactSweep {
+  0%, 100% { transform: scaleX(0); transform-origin: left; }
+  20%, 80% { transform: scaleX(1); transform-origin: left; }
+}
+
+/* Ledger visual */
+.visual-ledger { padding: 32px; }
+.led-card {
+  background: rgba(var(--ink-rgb), 0.03);
+  border: 1px solid rgba(var(--ink-rgb), 0.10);
+  border-radius: 8px;
+  padding: 28px 26px;
+  width: 100%; max-width: 360px;
+}
+.led-week {
+  font-size: 11px; color: rgba(var(--ink-rgb), 0.5);
+  letter-spacing: 0.06em; margin-bottom: 10px;
+  font-weight: 600;
+}
+.led-bal {
+  font-size: 48px; line-height: 1; letter-spacing: -0.035em;
+  margin-bottom: 8px; font-weight: 700;
+}
+.led-bal span { color: rgba(var(--ink-rgb), 0.4); font-weight: 300; }
+.led-delta { font-size: 13px; color: rgba(var(--ink-rgb), 0.55); margin-bottom: 22px; }
+.led-spark { height: 50px; color: var(--accent); margin-bottom: 22px; }
+.led-spark svg { width: 100%; height: 100%; }
+.led-rows { display: grid; gap: 10px; font-size: 12px; }
+.led-rows > div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(var(--ink-rgb), 0.12); }
+.led-rows .muted { color: rgba(var(--ink-rgb), 0.45); }
+
+/* Margin visual */
+.visual-margin { padding: 32px; position: relative; }
+.marg-page {
+  background: rgba(var(--ink-rgb), 0.03);
+  border: 1px solid rgba(var(--ink-rgb), 0.10);
+  width: 320px; max-width: 100%; padding: 30px 26px;
+  border-radius: 6px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.marg-line { height: 9px; border-radius: 2px; background: rgba(var(--ink-rgb), 0.14); width: 100%; position: relative; }
+.marg-line.w-95 { width: 95%; } .marg-line.w-90 { width: 90%; }
+.marg-line.w-85 { width: 85%; } .marg-line.w-80 { width: 80%; }
+.marg-line.w-70 { width: 70%; }
+.marg-line.hl .hl-bar {
+  position: absolute; inset: -3px -6px; border-radius: 3px;
+  background: rgba(var(--accent-rgb), 0.22);
+}
+.marg-bubble {
+  position: absolute; right: 24px; bottom: 32px;
+  background: var(--ink); color: var(--paper);
+  padding: 16px 18px; border-radius: 8px;
+  max-width: 240px;
+  box-shadow: 0 20px 40px -16px rgba(var(--ink-rgb), 0.35);
+}
+.marg-q { font-size: 11px; color: var(--accent-soft); margin-bottom: 8px; letter-spacing: 0.04em; font-weight: 600; }
+.marg-a { font-size: 13px; line-height: 1.5; margin-bottom: 8px; font-weight: 400; }
+.marg-cite { font-size: 10px; opacity: 0.5; }
+
+/* Stenograph */
+.visual-steno { padding: 32px; }
+.steno-card {
+  background: rgba(var(--ink-rgb), 0.03);
+  border: 1px solid rgba(var(--ink-rgb), 0.12);
+  width: 100%; max-width: 380px;
+  padding: 24px 22px;
+  border-radius: 8px;
+}
+.steno-head {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; color: rgba(var(--ink-rgb), 0.55);
+  letter-spacing: 0.04em; margin-bottom: 18px;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.10);
+  font-weight: 600;
+}
+.steno-head .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s infinite; }
+.steno-section { margin-bottom: 16px; }
+.steno-section:last-child { margin-bottom: 0; }
+.steno-h { font-size: 10px; color: rgba(var(--ink-rgb), 0.4); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 10px; font-weight: 600; }
+.steno-row { font-size: 13px; padding: 5px 0; line-height: 1.5; display: flex; justify-content: space-between; gap: 12px; }
+.steno-row em { font-style: normal; color: rgba(var(--ink-rgb), 0.45); font-size: 11px; align-self: center; }
+.steno-row.dim { color: rgba(var(--ink-rgb), 0.5); }
+
+/* ===== CONTACT ===== */
+.contact {
+  padding: 160px 40px 60px;
+  background: #0A0805;
+  color: #FBF8F1;
+  position: relative; overflow: hidden;
+  --ink-rgb: 251, 248, 241;
+  --paper-rgb: 10, 8, 5;
+}
+html.theme-dark .contact { background: #050402; }
+.contact-inner { max-width: 1320px; margin: 0 auto; position: relative; z-index: 1; }
+.contact .eyebrow { color: rgba(251, 248, 241, 0.55); }
+.contact .eyebrow span:first-child { background: #6473FF; }
+.contact-headline {
+  font-weight: 700;
+  font-size: clamp(48px, 8.4vw, 132px);
+  line-height: 0.96; letter-spacing: -0.04em;
+  margin-bottom: 32px;
+  max-width: 14ch;
+  color: #FBF8F1;
+}
+.contact-headline .light { font-weight: 200; color: rgba(251, 248, 241, 0.45); }
+.contact-headline em { font-style: normal; color: #6473FF; font-weight: 500; }
+.contact-lead {
+  font-size: 18px; line-height: 1.6;
+  color: rgba(251, 248, 241, 0.65);
+  max-width: 56ch; margin-bottom: 44px;
+}
+.contact .cta-btn {
+  background: #6473FF; color: #FBF8F1;
+}
+.contact .cta-btn:hover { opacity: 0.9; }
+
+.contact-row {
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 64px;
+  margin-top: 120px; padding-top: 48px;
+  border-top: 1px solid rgba(251, 248, 241, 0.12);
+}
+.contact-col h4 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em;
+  color: rgba(251, 248, 241, 0.45);
+  margin-bottom: 18px; font-weight: 600;
+}
+.contact-col p { font-size: 15px; line-height: 1.6; color: rgba(251, 248, 241, 0.7); }
+.contact-col a { display: block; padding: 6px 0; font-size: 14px; color: rgba(251, 248, 241, 0.7); transition: color 200ms; }
+.contact-col a:hover { color: #6473FF; }
+
+.footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 32px; margin-top: 60px;
+  border-top: 1px solid rgba(251, 248, 241, 0.10);
+  font-size: 11px; letter-spacing: 0.04em;
+  color: rgba(251, 248, 241, 0.4);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 980px) {
+  .nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  .nav.scrolled { padding: 12px 20px; }
+  .hero { padding: 100px 20px 40px; }
+  .hero-foot { grid-template-columns: 1fr; gap: 32px; }
+  .hero-actions { justify-self: start; align-self: start; }
+  .section { padding: 80px 20px; }
+  .studio { padding: 100px 0; }
+  .studio > * { padding-left: 20px; padding-right: 20px; }
+  .studio-grid { grid-template-columns: 1fr; gap: 40px; }
+  .disciplines { grid-template-columns: 1fr 1fr; }
+  .showcase { grid-template-columns: 1fr; gap: 32px; }
+  .showcase-content { grid-template-columns: 1fr; }
+  .showcase.flip .case-visual { order: 2; }
+  .showcase.flip .case-text { order: 1; }
+  .case-visual { min-height: 360px; }
+  .contact { padding: 100px 20px 40px; }
+  .contact-row { grid-template-columns: 1fr; gap: 32px; }
+  .footer { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+(function() {
+  const saved = localStorage.getItem('handler-theme') || 'light';
+  document.documentElement.classList.add('theme-' + saved);
+})();
+
+window.HANDLER_TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "light",
+  "palette": "studio",
+  "displayFont": "cormorant"
+}/*EDITMODE-END*/;
+</script>
+
+<script type="text/babel">
+// tweaks-panel.jsx — inlined for static deployment
+
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
+    width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;
+    overflow-y:auto;overflow-x:hidden;min-height:0;
+    scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+  .twk-body::-webkit-scrollbar{width:8px}
+  .twk-body::-webkit-scrollbar-track{background:transparent;margin:2px}
+  .twk-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px;
+    border:2px solid transparent;background-clip:content-box}
+  .twk-body::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.25);
+    border:2px solid transparent;background-clip:content-box}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;
+    color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-field{appearance:none;width:100%;height:26px;padding:0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;
+    background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+  .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+  select.twk-field{padding-right:22px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center}
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;
+    border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+    width:14px;height:14px;border-radius:50%;background:#fff;
+    border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+    background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;
+    background:rgba(0,0,0,.06);user-select:none}
+  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;
+    background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);
+    transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
+  .twk-seg.dragging .twk-seg-thumb{transition:none}
+  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;
+    background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;
+    border-radius:6px;cursor:default;padding:4px 6px;line-height:1.2;
+    overflow-wrap:anywhere}
+  .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+  .twk-toggle[data-on="1"]{background:#34c759}
+  .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+  .twk-num{display:flex;align-items:center;height:26px;padding:0 0 0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6)}
+  .twk-num-lbl{font-weight:500;color:rgba(41,38,27,.6);cursor:ew-resize;
+    user-select:none;padding-right:8px}
+  .twk-num input{flex:1;min-width:0;height:100%;border:0;background:transparent;
+    font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:0 8px 0 0;
+    outline:none;color:inherit;-moz-appearance:textfield}
+  .twk-num input::-webkit-inner-spin-button,.twk-num input::-webkit-outer-spin-button{
+    -webkit-appearance:none;margin:0}
+  .twk-num-unit{padding-right:8px;color:rgba(41,38,27,.45)}
+  .twk-btn{appearance:none;height:26px;padding:0 12px;border:0;border-radius:7px;
+    background:rgba(0,0,0,.78);color:#fff;font:inherit;font-weight:500;cursor:default}
+  .twk-btn:hover{background:rgba(0,0,0,.88)}
+  .twk-btn.secondary{background:rgba(0,0,0,.06);color:inherit}
+  .twk-btn.secondary:hover{background:rgba(0,0,0,.1)}
+  .twk-swatch{appearance:none;-webkit-appearance:none;width:56px;height:22px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:6px;padding:0;cursor:default;
+    background:transparent;flex-shrink:0}
+  .twk-swatch::-webkit-color-swatch-wrapper{padding:0}
+  .twk-swatch::-webkit-color-swatch{border:0;border-radius:5.5px}
+  .twk-swatch::-moz-color-swatch{border:0;border-radius:5.5px}
+  .twk-chips{display:flex;gap:6px}
+  .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:46px;
+    padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;
+    box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+    transition:transform .12s cubic-bezier(.3,.7,.4,1),box-shadow .12s}
+  .twk-chip:hover{transform:translateY(-1px);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
+  .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),
+    0 2px 6px rgba(0,0,0,.15)}
+  .twk-chip>span{position:absolute;top:0;bottom:0;right:0;width:34%;
+    display:flex;flex-direction:column;box-shadow:-1px 0 0 rgba(0,0,0,.1)}
+  .twk-chip>span>i{flex:1;box-shadow:0 -1px 0 rgba(0,0,0,.1)}
+  .twk-chip>span>i:first-child{box-shadow:none}
+  .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((keyOrEdits, val) => {
+    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null
+      ? keyOrEdits : { [keyOrEdits]: val };
+    setValues((prev) => ({ ...prev, ...edits }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+    window.dispatchEvent(new CustomEvent('tweakchange', { detail: edits }));
+  }, []);
+  return [values, setTweak];
+}
+
+function TweaksPanel({ title = 'Tweaks', noDeckControls = false, children }) {
+  const [open, setOpen] = React.useState(false);
+  const dragRef = React.useRef(null);
+  const hasDeckStage = React.useMemo(
+    () => typeof document !== 'undefined' && !!document.querySelector('deck-stage'),
+    [],
+  );
+  const [railEnabled, setRailEnabled] = React.useState(
+    () => hasDeckStage && !!document.querySelector('deck-stage')?._railEnabled,
+  );
+  React.useEffect(() => {
+    if (!hasDeckStage || railEnabled) return undefined;
+    const onMsg = (e) => {
+      if (e.data && e.data.type === '__omelette_rail_enabled') setRailEnabled(true);
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [hasDeckStage, railEnabled]);
+  const [railVisible, setRailVisible] = React.useState(() => {
+    try { return localStorage.getItem('deck-stage.railVisible') !== '0'; } catch (e) { return true; }
+  });
+  const toggleRail = (on) => {
+    setRailVisible(on);
+    window.postMessage({ type: '__deck_rail_visible', on }, '*');
+  };
+  const offsetRef = React.useRef({ x: 16, y: 16 });
+  const PAD = 16;
+
+  const clampToViewport = React.useCallback(() => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const maxRight = Math.max(PAD, window.innerWidth - w - PAD);
+    const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
+    offsetRef.current = {
+      x: Math.min(maxRight, Math.max(PAD, offsetRef.current.x)),
+      y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
+    };
+    panel.style.right = offsetRef.current.x + 'px';
+    panel.style.bottom = offsetRef.current.y + 'px';
+  }, []);
+
+  React.useEffect(() => {
+    if (!open) return;
+    clampToViewport();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', clampToViewport);
+      return () => window.removeEventListener('resize', clampToViewport);
+    }
+    const ro = new ResizeObserver(clampToViewport);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, [open, clampToViewport]);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const t = e?.data?.type;
+      if (t === '__activate_edit_mode') setOpen(true);
+      else if (t === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const dismiss = () => {
+    setOpen(false);
+    window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+  };
+
+  const onDragStart = (e) => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight = window.innerWidth - r.right;
+    const startBottom = window.innerHeight - r.bottom;
+    const move = (ev) => {
+      offsetRef.current = {
+        x: startRight - (ev.clientX - sx),
+        y: startBottom - (ev.clientY - sy),
+      };
+      clampToViewport();
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
+  if (!open) return null;
+  return (
+    <>
+      <style>{__TWEAKS_STYLE}</style>
+      <div ref={dragRef} className="twk-panel" data-noncommentable=""
+           style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+        <div className="twk-hd" onMouseDown={onDragStart}>
+          <b>{title}</b>
+          <button className="twk-x" aria-label="Close tweaks"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={dismiss}>✕</button>
+        </div>
+        <div className="twk-body">
+          {children}
+          {hasDeckStage && railEnabled && !noDeckControls && (
+            <TweakSection label="Deck">
+              <TweakToggle label="Thumbnail rail" value={railVisible} onChange={toggleRail} />
+            </TweakSection>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TweakSection({ label, children }) {
+  return (
+    <>
+      <div className="twk-sect">{label}</div>
+      {children}
+    </>
+  );
+}
+
+function TweakRow({ label, value, children, inline = false }) {
+  return (
+    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
+      <div className="twk-lbl">
+        <span>{label}</span>
+        {value != null && <span className="twk-val">{value}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TweakSlider({ label, value, min = 0, max = 100, step = 1, unit = '', onChange }) {
+  return (
+    <TweakRow label={label} value={`${value}${unit}`}>
+      <input type="range" className="twk-slider" min={min} max={max} step={step}
+             value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </TweakRow>
+  );
+}
+
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
+              role="switch" aria-checked={!!value}
+              onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+
+function TweakRadio({ label, value, options, onChange }) {
+  const trackRef = React.useRef(null);
+  const [dragging, setDragging] = React.useState(false);
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+
+  const labelLen = (o) => String(typeof o === 'object' ? o.label : o).length;
+  const maxLen = options.reduce((m, o) => Math.max(m, labelLen(o)), 0);
+  const fitsAsSegments = maxLen <= ({ 2: 16, 3: 10 }[options.length] ?? 0);
+  if (!fitsAsSegments) {
+    const resolve = (s) => {
+      const m = options.find((o) => String(typeof o === 'object' ? o.value : o) === s);
+      return m === undefined ? s : typeof m === 'object' ? m.value : m;
+    };
+    return <TweakSelect label={label} value={value} options={options}
+                        onChange={(s) => onChange(resolve(s))} />;
+  }
+  const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
+  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const n = opts.length;
+
+  const segAt = (clientX) => {
+    const r = trackRef.current.getBoundingClientRect();
+    const inner = r.width - 4;
+    const i = Math.floor(((clientX - r.left - 2) / inner) * n);
+    return opts[Math.max(0, Math.min(n - 1, i))].value;
+  };
+
+  const onPointerDown = (e) => {
+    setDragging(true);
+    const v0 = segAt(e.clientX);
+    if (v0 !== valueRef.current) onChange(v0);
+    const move = (ev) => {
+      if (!trackRef.current) return;
+      const v = segAt(ev.clientX);
+      if (v !== valueRef.current) onChange(v);
+    };
+    const up = () => {
+      setDragging(false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  return (
+    <TweakRow label={label}>
+      <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown}
+           className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
+        <div className="twk-seg-thumb"
+             style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
+                      width: `calc((100% - 4px) / ${n})` }} />
+        {opts.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakSelect({ label, value, options, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <select className="twk-field" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => {
+          const v = typeof o === 'object' ? o.value : o;
+          const l = typeof o === 'object' ? o.label : o;
+          return <option key={v} value={v}>{l}</option>;
+        })}
+      </select>
+    </TweakRow>
+  );
+}
+
+function TweakText({ label, value, placeholder, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <input className="twk-field" type="text" value={value} placeholder={placeholder}
+             onChange={(e) => onChange(e.target.value)} />
+    </TweakRow>
+  );
+}
+
+function TweakNumber({ label, value, min, max, step = 1, unit = '', onChange }) {
+  const clamp = (n) => {
+    if (min != null && n < min) return min;
+    if (max != null && n > max) return max;
+    return n;
+  };
+  const startRef = React.useRef({ x: 0, val: 0 });
+  const onScrubStart = (e) => {
+    e.preventDefault();
+    startRef.current = { x: e.clientX, val: value };
+    const decimals = (String(step).split('.')[1] || '').length;
+    const move = (ev) => {
+      const dx = ev.clientX - startRef.current.x;
+      const raw = startRef.current.val + dx * step;
+      const snapped = Math.round(raw / step) * step;
+      onChange(clamp(Number(snapped.toFixed(decimals))));
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  return (
+    <div className="twk-num">
+      <span className="twk-num-lbl" onPointerDown={onScrubStart}>{label}</span>
+      <input type="number" value={value} min={min} max={max} step={step}
+             onChange={(e) => onChange(clamp(Number(e.target.value)))} />
+      {unit && <span className="twk-num-unit">{unit}</span>}
+    </div>
+  );
+}
+
+function __twkIsLight(hex) {
+  const h = String(hex).replace('#', '');
+  const x = h.length === 3 ? h.replace(/./g, (c) => c + c) : h.padEnd(6, '0');
+  const n = parseInt(x.slice(0, 6), 16);
+  if (Number.isNaN(n)) return true;
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return r * 299 + g * 587 + b * 114 > 148000;
+}
+
+const __TwkCheck = ({ light }) => (
+  <svg viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
+          strokeLinecap="round" strokeLinejoin="round"
+          stroke={light ? 'rgba(0,0,0,.78)' : '#fff'} />
+  </svg>
+);
+
+function TweakColor({ label, value, options, onChange }) {
+  if (!options || !options.length) {
+    return (
+      <div className="twk-row twk-row-h">
+        <div className="twk-lbl"><span>{label}</span></div>
+        <input type="color" className="twk-swatch" value={value}
+               onChange={(e) => onChange(e.target.value)} />
+      </div>
+    );
+  }
+  const key = (o) => String(JSON.stringify(o)).toLowerCase();
+  const cur = key(value);
+  return (
+    <TweakRow label={label}>
+      <div className="twk-chips" role="radiogroup">
+        {options.map((o, i) => {
+          const colors = Array.isArray(o) ? o : [o];
+          const [hero, ...rest] = colors;
+          const sup = rest.slice(0, 4);
+          const on = key(o) === cur;
+          return (
+            <button key={i} type="button" className="twk-chip" role="radio"
+                    aria-checked={on} data-on={on ? '1' : '0'}
+                    aria-label={colors.join(', ')} title={colors.join(' · ')}
+                    style={{ background: hero }}
+                    onClick={() => onChange(o)}>
+              {sup.length > 0 && (
+                <span>
+                  {sup.map((c, j) => <i key={j} style={{ background: c }} />)}
+                </span>
+              )}
+              {on && <__TwkCheck light={__twkIsLight(hero)} />}
+            </button>
+          );
+        })}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakButton({ label, onClick, secondary = false }) {
+  return (
+    <button type="button" className={secondary ? 'twk-btn secondary' : 'twk-btn'}
+            onClick={onClick}>{label}</button>
+  );
+}
+
+Object.assign(window, {
+  useTweaks, TweaksPanel, TweakSection, TweakRow,
+  TweakSlider, TweakToggle, TweakRadio, TweakSelect,
+  TweakText, TweakNumber, TweakColor, TweakButton,
+});
+</script>
+
+<script type="text/babel">
+// app.jsx — inlined for static deployment
+const { useState, useEffect, useRef } = React;
+
+const Icon = {
+  Sun: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>,
+  Moon: () => <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>,
+  Arrow: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 5l7 7-7 7" /></svg>,
+  ArrowUR: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M7 17 17 7M9 7h8v8" /></svg>
+};
+
+const Logo = () =>
+<svg viewBox="0 0 32 32" fill="none">
+  <path d="M6 6 L6 26 M16 6 L16 26 M26 6 L26 26 M6 16 L26 16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" />
+</svg>;
+
+const Nav = ({ theme, setTheme }) => {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <nav className={`nav${scrolled ? ' scrolled' : ''}`}>
+      <a href="#top" className="nav-logo">
+        <span className="mark"><Logo /></span>
+        <span className="brand">Handler Labs</span>
+      </a>
+      <div className="nav-links">
+        <a href="#studio">Studio</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div className="nav-actions">
+        <button className="theme-toggle" aria-label="Toggle theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          <span className="knob">{theme === 'dark' ? <Icon.Moon /> : <Icon.Sun />}</span>
+        </button>
+        <a className="cta-btn" href="#contact">Get in touch <span className="arrow"><Icon.Arrow /></span></a>
+      </div>
+    </nav>);
+};
+
+const Hero = () => {
+  return (
+    <section id="top" className="hero">
+      <div className="hero-bg">
+        <div className="ring r1"></div>
+        <div className="ring r2"></div>
+        <div className="ring r3"></div>
+      </div>
+      <div className="hero-inner">
+        <div className="hero-meta reveal">
+          <span className="dot"></span>
+          <span>Independent studio, established 2024</span>
+        </div>
+        <h1 className="hero-title">
+          We build <span className="soft">quiet</span> software with <span className="medium">intelligence</span> tucked inside.
+        </h1>
+        <div className="hero-foot">
+          <p className="hero-desc reveal">
+            Handler Labs is an umbrella studio for the things we ship. Mobile apps, agents, web tools, the occasional weird experiment. Six products in build, more on paper.
+          </p>
+          <div className="hero-actions reveal">
+            <a href="#work" className="cta-btn">See the work <span className="arrow"><Icon.Arrow /></span></a>
+            <a href="#contact" className="ghost-btn">Get in touch</a>
+          </div>
+        </div>
+      </div>
+    </section>);
+};
+
+const Studio = () => {
+  return (
+    <section id="studio" className="section studio">
+      <div className="studio-grid">
+        <div>
+          <div className="eyebrow"><span></span>The studio</div>
+          <h2 className="display">
+            One studio, several<br /><span className="light">disciplines.</span>
+          </h2>
+        </div>
+        <div className="studio-text">
+          <p>Handler Labs is the workshop. The work is the products that come out of it.</p>
+          <p>We move across mobile, agents, and the web, picking the surface that fits the problem. Some weeks that means a Swift app. Some weeks it means a model that quietly sits in your inbox. The medium is incidental. The point is the artifact.</p>
+          <p>We are small on purpose. Independent on purpose. Slow when slow is correct, fast when fast is correct.</p>
+        </div>
+      </div>
+      <div className="disciplines">
+        <div className="disc"><span className="num">01</span><div><h4>Mobile</h4><p>Native apps for iOS and Android. Built like furniture, not feeds.</p></div></div>
+        <div className="disc"><span className="num">02</span><div><h4>Agents</h4><p>Software that does the boring middle. Models with hands, working in the background.</p></div></div>
+        <div className="disc"><span className="num">03</span><div><h4>Web tools</h4><p>Single purpose websites that do one job impossibly well. Then leave you alone.</p></div></div>
+        <div className="disc"><span className="num">04</span><div><h4>Experiments</h4><p>The weird ones. Things we ship to find out if anyone else thinks them.</p></div></div>
+      </div>
+    </section>);
+};
+
+const projects = [
+  {
+    id: 'loom', name: 'Loom',
+    tagline: 'A native PDF toolkit. Quiet, local, fast.',
+    surface: 'macOS / iPadOS', status: 'In private beta',
+    body: "Loom is a desktop PDF utility that respects your machine. Merge, redact, OCR, sign, every action runs locally in around six hundred milliseconds. The model lives on the side, helping you find the thing you were looking for. It does not narrate. It does not hover. It just works.",
+    pillars: [
+      { title: 'Smart redact', body: 'Point at one name. Loom finds and covers every instance across four hundred pages.' },
+      { title: 'Local OCR', body: 'Transcription that never touches a server. Your contracts stay yours.' },
+      { title: 'Semantic split', body: 'Hand it a deposition, get back clean per witness PDFs in seconds.' }
+    ],
+    visual: 'pdf', caption: 'loom / contract_03.pdf'
+  },
+  {
+    id: 'ledger', name: 'Ledger',
+    tagline: 'Personal finance for people who hate personal finance apps.',
+    surface: 'iOS / Android', status: 'Shipping v1.2',
+    body: "Ledger reads your bank, learns your patterns, and tells you the truth about your money once a week. No streaks. No green checkmarks. No red exclamation points. Just a calm weekly note in plain English, and a very honest forecast of where the next ninety days are going.",
+    pillars: [
+      { title: 'Plain English summaries', body: "Once a week. Lowercase. 'You are fine. Coffee is the only outlier.'" },
+      { title: 'Predictive runway', body: 'Models the next ninety days based on what you actually do, not what you say.' },
+      { title: 'No engagement metrics', body: 'There are no streaks. We do not want you in the app.' }
+    ],
+    visual: 'ledger'
+  },
+  {
+    id: 'margin', name: 'Margin',
+    tagline: 'A reading agent that reads with you.',
+    surface: 'Web / iPad', status: 'Public beta',
+    body: "Margin is the reader for people who annotate. Highlight a passage, ask a question, get an answer that has actually finished the book. The agent indexes the entire text on device. Every claim it makes is anchored to a citation. Nothing fabricated, no vibes.",
+    pillars: [
+      { title: 'Whole book context', body: 'Indexed locally. Your highlights and the full text in one window.' },
+      { title: 'Citation first', body: 'Every claim is linked to a passage. Click to verify.' },
+      { title: 'Reading graph', body: 'Sees connections across your library. Books arguing without you.' }
+    ],
+    visual: 'margin'
+  },
+  {
+    id: 'stenograph', name: 'Stenograph',
+    tagline: 'Meeting agent. Decisions, not transcripts.',
+    surface: 'macOS agent', status: 'Internal',
+    body: "Stenograph sits quietly in the corner of your meetings. Recordings stay on your laptop. What it sends out is a tiny, structured artifact: the decisions made, the questions still open, the owner of each thing. A week later it pings the owner. Did this happen?",
+    pillars: [
+      { title: 'Decisions, not transcripts', body: 'A meeting is a list of decisions and questions. We extract those.' },
+      { title: 'Local first', body: 'Recordings never leave your device. Only the structured notes do.' },
+      { title: 'Action follow through', body: "Pings each owner a week later. 'Did this happen?'" }
+    ],
+    visual: 'steno'
+  }
+];
+
+const ProjectVisual = ({ kind, caption }) => {
+  if (kind === 'pdf') {
+    return (
+      <div className="visual visual-pdf">
+        <div className="pdf-stack">
+          <div className="pdf-doc d3"></div>
+          <div className="pdf-doc d2"></div>
+          <div className="pdf-doc d1">
+            <div className="pdf-line w-60"></div>
+            <div className="pdf-line w-90"></div>
+            <div className="pdf-line w-80"></div>
+            <div className="pdf-line w-70 redacted"></div>
+            <div className="pdf-line w-95"></div>
+            <div className="pdf-line w-50"></div>
+          </div>
+        </div>
+        {caption && <div className="visual-caption">{caption}</div>}
+      </div>);
+  }
+  if (kind === 'ledger') {
+    return (
+      <div className="visual visual-ledger">
+        <div className="led-card">
+          <div className="led-week">Week of May 4</div>
+          <div className="led-bal">$12,847<span>.30</span></div>
+          <div className="led-delta">↑ on track. Coffee up 14%.</div>
+          <div className="led-spark">
+            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+              <path d="M 0 22 L 12 18 L 24 20 L 36 14 L 48 16 L 60 10 L 72 12 L 84 6 L 100 8" fill="none" stroke="currentColor" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </div>
+          <div className="led-rows">
+            <div><span>Groceries</span><span className="muted">$420 of $600</span></div>
+            <div><span>Rent</span><span className="muted">$1,800 of $1,800</span></div>
+            <div><span>Coffee</span><span className="muted">$182 of $80</span></div>
+          </div>
+        </div>
+      </div>);
+  }
+  if (kind === 'margin') {
+    return (
+      <div className="visual visual-margin">
+        <div className="marg-page">
+          <div className="marg-line"></div>
+          <div className="marg-line w-95"></div>
+          <div className="marg-line w-80 hl"><span className="hl-bar"></span></div>
+          <div className="marg-line w-90"></div>
+          <div className="marg-line w-70"></div>
+          <div className="marg-line w-85"></div>
+        </div>
+        <div className="marg-bubble">
+          <div className="marg-q">why this passage?</div>
+          <div className="marg-a">Three threads. Scott on legibility. Borges on exactitude. Chiang on software objects.</div>
+          <div className="marg-cite">3 citations · 1.2s</div>
+        </div>
+      </div>);
+  }
+  return (
+    <div className="visual visual-steno">
+      <div className="steno-card">
+        <div className="steno-head"><span className="rec"></span>28 Apr · Q2 planning · 47:12</div>
+        <div className="steno-section">
+          <div className="steno-h">Decisions (3)</div>
+          <div className="steno-row">◆ Ship Loom v0.8 by May 14 <em>M</em></div>
+          <div className="steno-row">◆ Pause Ledger Android until July <em>S</em></div>
+          <div className="steno-row">◆ Hire 1 designer, 3mo contract <em>S</em></div>
+        </div>
+        <div className="steno-section">
+          <div className="steno-h">Open questions</div>
+          <div className="steno-row dim">? Pricing model for Margin</div>
+          <div className="steno-row dim">? Launch event, yes or no</div>
+        </div>
+      </div>
+    </div>);
+};
+
+const ProjectShowcase = ({ p, idx }) => {
+  const flip = idx % 2 === 1;
+  return (
+    <article className={`showcase${flip ? ' flip' : ''}`} id={p.id}>
+      <div className="showcase-meta">
+        <div className="case-num">{String(idx + 1).padStart(2, '0')}</div>
+        <div className="case-tags">
+          <span className="case-tag">{p.surface}</span>
+          <span className="case-status"><span className="pip"></span>{p.status}</span>
+        </div>
+      </div>
+      <div className="showcase-content">
+        <div className="case-text">
+          <h3 className="case-name">{p.name}</h3>
+          <p className="case-tagline">{p.tagline}</p>
+          <p className="case-body">{p.body}</p>
+          <div className="case-pillars">
+            {p.pillars.map((pl, i) => (
+              <div className="case-pillar" key={i}>
+                <div className="pillar-title">{pl.title}</div>
+                <div className="pillar-body">{pl.body}</div>
+              </div>
+            ))}
+          </div>
+          <a href="#contact" className="case-link">Read more about {p.name} <Icon.ArrowUR /></a>
+        </div>
+        <div className="case-visual">
+          <ProjectVisual kind={p.visual} caption={p.caption} />
+        </div>
+      </div>
+    </article>);
+};
+
+const Work = () => {
+  useEffect(() => {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    window.gsap.utils.toArray('.showcase').forEach((el) => {
+      window.gsap.from(el.querySelectorAll('.case-text > *, .case-visual'), {
+        y: 36, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 78%' }
+      });
+    });
+  }, []);
+  return (
+    <section id="work" className="section work">
+      <div className="section-head">
+        <div className="eyebrow"><span></span>Selected work</div>
+        <h2 className="display">
+          Four products. Four very<br />different <span className="light">surfaces.</span>
+        </h2>
+        <p className="lead">Each one is a hypothesis about where intelligence belongs in a workflow. Some are public. Some are still figuring themselves out.</p>
+      </div>
+      <div className="showcases">
+        {projects.map((p, i) => <ProjectShowcase key={p.id} p={p} idx={i} />)}
+      </div>
+    </section>);
+};
+
+const Contact = () => {
+  return (
+    <footer id="contact" className="contact">
+      <div className="contact-inner">
+        <div className="eyebrow"><span></span>Get in touch</div>
+        <h2 className="contact-headline">
+          Have a problem worth <span className="light">building for?</span>
+        </h2>
+        <p className="contact-lead">We take on a small number of partner projects each year. If your team needs a model thoughtfully placed inside an existing product, or a new one built around it, we would like to hear about it.</p>
+        <a href="mailto:hello@handlerlabs.co" className="cta-btn big">hello@handlerlabs.co <span className="arrow"><Icon.Arrow /></span></a>
+        <div className="contact-row">
+          <div className="contact-col">
+            <h4>Studio</h4>
+            <p>Handler Labs is an independent product studio. We design and ship our own apps, and occasionally partner with teams who want their work treated like ours.</p>
+          </div>
+          <div className="contact-col">
+            <h4>Read</h4>
+            <a href="#">Notes, every Friday</a>
+            <a href="#">Why we don't do chatbots</a>
+            <a href="#">The local first manifesto</a>
+            <a href="#">Changelog</a>
+          </div>
+          <div className="contact-col">
+            <h4>Find us</h4>
+            <a href="#">github.com/handlerlabs</a>
+            <a href="#">@handlerlabs on are.na</a>
+            <a href="#">Newsletter, monthly</a>
+          </div>
+        </div>
+        <div className="footer">
+          <div>© 2026 Handler Labs Inc.</div>
+          <div>Built without a roadmap.</div>
+          <div>Last shipped {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+        </div>
+      </div>
+    </footer>);
+};
+
+const TweaksUI = ({ tweaks, setTweak }) => {
+  const { TweaksPanel, TweakSection, TweakRadio } = window;
+  if (!TweaksPanel) return null;
+  return (
+    <TweaksPanel title="Tweaks">
+      <TweakSection title="Theme">
+        <TweakRadio label="Mode" value={tweaks.theme} onChange={(v) => setTweak('theme', v)} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
+      </TweakSection>
+    </TweaksPanel>);
+};
+
+const App = () => {
+  const useTweaks = window.useTweaks;
+  const [tweaks, setTweak] = useTweaks ?
+    useTweaks(window.HANDLER_TWEAKS_DEFAULTS) :
+    [window.HANDLER_TWEAKS_DEFAULTS, () => {}];
+
+  useEffect(() => {
+    document.documentElement.classList.remove('theme-dark', 'theme-light');
+    document.documentElement.classList.add('theme-' + tweaks.theme);
+    localStorage.setItem('handler-theme', tweaks.theme);
+  }, [tweaks.theme]);
+
+  useEffect(() => {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    window.gsap.utils.toArray('.reveal').forEach((el) => {
+      window.gsap.from(el, { y: 18, opacity: 0, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
+  }, []);
+
+  return (
+    <>
+      <Nav theme={tweaks.theme} setTheme={(t) => setTweak('theme', t)} />
+      <Hero />
+      <Studio />
+      <Work />
+      <Contact />
+      <TweaksUI tweaks={tweaks} setTweak={setTweak} />
+    </>);
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+
+</body>
+</html>
